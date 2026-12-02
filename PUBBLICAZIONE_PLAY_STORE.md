@@ -19,7 +19,7 @@ la PWA a schermo intero, senza barra del browser. Il codice resta uno solo — q
 | Icona per la scheda Play Store, 512×512 senza trasparenza | `store/playstore-icon-512.png` |
 | Grafica in evidenza 1024×500 | `store/feature-graphic-1024x500.png` |
 | Manifest con icone PNG, `id`, `scope`, `display: standalone` | `app/manifest.webmanifest` |
-| Informativa sulla privacy | `app/privacy.html` |
+| Informativa sulla privacy, con titolare e contatto compilati | `app/privacy.html` |
 | jsPDF e html2canvas interni all'app (nessun CDN esterno) | `app/vendor/` |
 | Bubblewrap installato | `node_modules/@bubblewrap/cli` |
 
@@ -35,61 +35,55 @@ Due modifiche fatte apposta per il Play Store, che vale la pena conoscere:
 
 ## Da completare prima di procedere
 
-1. **Nome e email nell'informativa.** In `app/privacy.html` c'è un riquadro arancione
-   tratteggiato con un promemoria: va sostituito con il titolare e un indirizzo email reale.
-   Lo stesso indirizzo va indicato in Play Console. Senza questo l'app viene respinta.
+1. **Il repository `vladmorgoth.github.io`**, che serve la radice del dominio: lì va il file
+   di verifica `.well-known/assetlinks.json` (contenuto al punto 3 della procedura). Non può
+   stare dentro `OrientamentoLombardia`: Android lo cerca solo nella radice del dominio.
 
-2. **Pubblicare il sito con il push preparato** (vedi *Passaggio 0* qui sotto). Oggi
-   `https://vladmorgoth.github.io/OrientamentoLombardia/` risponde 404: il sito non è mai
-   stato pubblicato. Bubblewrap legge il manifest dall'indirizzo reale e la verifica del
-   dominio avviene su quell'origine, quindi senza il sito online non si va avanti.
-
-3. **Il repository `vladmorgoth.github.io`**, che serve la radice del dominio: lì va il file
-   di verifica `.well-known/assetlinks.json` (contenuto al punto 3 della procedura).
+2. **Un paio di ritocchi al sito già pubblicato**, elencati nel *Passaggio 0*.
 
 ---
 
-## Passaggio 0 — far funzionare GitHub Pages
-
-Il sito risulta spento e la causa è precisa: nel repository il file
-`.github/workflows/deploy-pages.yml` **contiene il testo di `.gitignore`**. Nel caricamento
-via browser i due contenuti si sono scambiati. Essendo YAML non valido, i tre tentativi del
-20 novembre sono falliti *prima* di avviare qualsiasi job — per questo nella pagina Actions
-non si vedono passaggi né log — e nessuna versione del sito è mai stata pubblicata.
-
-Effetto collaterale: senza `.gitignore` sono finiti sul repository anche i 19 MB di dati
-grezzi in `data_raw/`.
-
-Entrambe le cose sono già sistemate in un commit locale pronto da inviare. Il repository
-locale è stato inizializzato e collegato a `origin`, con un'identità che **non espone
-l'email di lavoro**: i commit risultano da `VladMorgoth@users.noreply.github.com`, l'indirizzo
-che GitHub mette a disposizione proprio per non pubblicare la propria email. Se preferisci
-un'altra identità, cambiala con `git config user.email ...` e rifai il commit.
+## L'indirizzo del sito
 
 ```
-cd E:\J19235\Progetti\OrientamentoLombardia
-git push origin main
+https://vladmorgoth.github.io/OrientamentoLombardia/app/
 ```
 
-La cronologia del repository non viene riscritta: il commit si appoggia sopra i tuoi tre.
-Serviranno le credenziali GitHub, quindi lancialo tu dal terminale (con il prefisso `!`).
-Se chiede una password, usa un **Personal Access Token** e non la password dell'account.
+Il sito è pubblicato con la modalità *Deploy from a branch* di GitHub Pages, che mette online
+la **radice del repository**. L'applicazione vive in `app/`, quindi il suo indirizzo contiene
+quel pezzo di percorso. È stata una scelta deliberata: il workflow di GitHub Actions avrebbe
+dato un indirizzo più corto, ma richiede un file YAML valido e per due volte il caricamento
+via browser lo ha corrotto. Così funziona, senza nulla che possa rompersi.
 
-Poi, su GitHub, in **Settings → Pages**, la voce *Source* deve essere impostata su
-**GitHub Actions** (non su *Deploy from a branch*): il workflow pubblica solo il contenuto di
-`app/`, così la radice del sito è la pagina iniziale dell'applicazione e `tools/` con
-`data_raw/` restano nel repository senza finire online.
+Due conseguenze da conoscere:
 
-Dopo un minuto circa questi indirizzi devono rispondere:
+- Online finiscono anche `tools/`, `data_raw/` e i file `.md`. Non è un problema di
+  riservatezza — il repository è già pubblico — ma sono circa 19 MB di dati grezzi
+  raggiungibili da chiunque. Cancellarli dal repository è facoltativo e consigliato.
+- Nel `manifest.webmanifest` il campo `id` vale `/OrientamentoLombardia/app/`. Deve
+  corrispondere al percorso reale, altrimenti Chrome considera l'app installata come
+  un'applicazione diversa.
 
-- `https://vladmorgoth.github.io/OrientamentoLombardia/`
-- `https://vladmorgoth.github.io/OrientamentoLombardia/manifest.webmanifest`
-- `https://vladmorgoth.github.io/OrientamentoLombardia/privacy.html`
+## Passaggio 0 — ritocchi al sito
 
-> **Se Actions continua a dare problemi** c'è una via senza automazioni: rinomina la cartella
-> `app` in `docs` e in *Settings → Pages* scegli *Deploy from a branch*, ramo `main`, cartella
-> `/docs`. GitHub Pages pubblica direttamente da lì, senza workflow da far funzionare. In quel
-> caso il workflow va cancellato e tutti i percorsi locali seguono il nuovo nome.
+1. **Cancella `.github/workflows/deploy-pages.yml`** dal repository. Contiene YAML non valido
+   e a ogni modifica fa partire un tentativo destinato a fallire, con la relativa email di
+   notifica. Aprilo su GitHub e usa *Delete file*.
+
+2. **Carica `index.html` dalla radice del progetto.** È una paginetta che reindirizza su
+   `app/`: così anche l'indirizzo corto `https://vladmorgoth.github.io/OrientamentoLombardia/`
+   porta all'applicazione invece di dare 404. Comodo per condividerlo a voce.
+
+3. **Ricarica `app/manifest.webmanifest`**, che ora contiene l'`id` corretto.
+
+4. *(Facoltativo)* Cancella da `data_raw/` i file `anagrafe_stat.csv`, `anagrafe_par.csv`,
+   `italy_geo.json`, `comuni_geo.json`, `schools_raw.json` e `geocode.log`. Si rigenerano con
+   gli script in `tools/`. **Conserva `geocache.json`**: vale 25 minuti di richieste a
+   Nominatim. Nota che aggiungere `.gitignore` non basta a rimuoverli, perché erano già
+   tracciati.
+
+In *Settings → Pages* la voce *Source* deve restare su **Deploy from a branch**, ramo `main`,
+cartella `/ (root)`.
 
 ---
 
@@ -103,7 +97,7 @@ Rispondi **Y** a entrambe le domande.
 
 ```
 cd E:\J19235\Progetti\OrientamentoLombardia
-npx bubblewrap init --manifest=https://vladmorgoth.github.io/OrientamentoLombardia/manifest.webmanifest --directory=android
+npx bubblewrap init --manifest=https://vladmorgoth.github.io/OrientamentoLombardia/app/manifest.webmanifest --directory=android
 ```
 
 Valori da indicare ai prompt (gli altri vanno bene come proposti):
@@ -257,7 +251,7 @@ della scuola, dove trovi l'offerta formativa aggiornata.
 | Categoria | Istruzione |
 | Tag | Istruzione, Riferimento |
 | Email di contatto | *(la tua, la stessa dell'informativa)* |
-| URL informativa privacy | `https://vladmorgoth.github.io/OrientamentoLombardia/privacy.html` |
+| URL informativa privacy | `https://vladmorgoth.github.io/OrientamentoLombardia/app/privacy.html` |
 | Icona dell'app | `store/playstore-icon-512.png` |
 | Grafica in evidenza | `store/feature-graphic-1024x500.png` |
 | Screenshot telefono | minimo 2, serve farli (vedi sotto) |
