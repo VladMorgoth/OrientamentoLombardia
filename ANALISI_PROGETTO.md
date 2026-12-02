@@ -148,19 +148,20 @@ post-2018 geocodificate a parte).
 
 ### Qualità delle coordinate
 
-Due livelli, con un campo `approx` che li distingue:
+Geocodifica completata: **1458 richieste a Nominatim, zero fallimenti**. Due livelli di
+precisione, distinti dal campo `approx`:
 
-- **Civico esatto** (`approx: 0`) — Nominatim risolve l'indirizzo; spesso riconosce
-  direttamente l'edificio scolastico. Esempio: il Donegani di Sondrio risolve a
-  `46.17140, 9.88386` con `place_rank 30`.
-- **Centro del comune** (`approx: 1`) — riserva quando l'indirizzo non è in OSM. Errore
-  tipico di 1-3 km, irrilevante su un raggio di 30 km ma visibile su raggi piccoli e nelle
-  grandi città, dove tutte le scuole collassano su un punto.
+- **Civico esatto** (`approx: 0`) — **872 scuole, il 75%.** Nominatim risolve l'indirizzo e
+  spesso riconosce direttamente l'edificio scolastico. Esempio: il Donegani di Sondrio
+  risolve a `46.17140, 9.88386` con `place_rank 30`.
+- **Centro del comune** (`approx: 1`) — **293 scuole, il 25%.** Riserva automatica quando
+  l'indirizzo non è in OSM, in genere per vie scritte in modo non standard nei dati MIUR
+  (`VIA BOTTONERA21` senza spazio) o per frazioni. Errore tipico di 1-3 km: irrilevante su un
+  raggio di 30 km, percepibile su raggi piccoli e nelle grandi città.
 
-> **Stato attuale:** la geocodifica civico per civico è in corso in background
-> (~1165 richieste a 1 req/s). Finché non termina, `build.js` usa i centroidi comunali per
-> tutte le scuole: l'app è pienamente funzionante ma le distanze sono approssimate e le
-> scuole dello stesso comune risultano a 0 km. Al termine basta rilanciare `build.js`.
+Il passaggio dai centroidi agli indirizzi civici si misura bene sulle scuole di Sondrio città,
+che prima collassavano tutte a 0,0 km dal centro comunale e ora si distinguono:
+Donegani 1,0 km, ITI Mattei 0,8 km, Besta-Fossati 0,7 km, Piazzi-Perpenti 0,6 km.
 
 ---
 
@@ -331,8 +332,9 @@ Il rendering grafico **non** è coperto: va verificato a mano su browser e telef
 
 In ordine di rapporto fra utilità e sforzo:
 
-1. **Completare la geocodifica civico per civico** — già in corso; elimina il problema delle
-   scuole sovrapposte nelle grandi città.
+1. **Recuperare le 293 scuole ancora sul centroide comunale.** Spesso basta normalizzare la
+   via prima di interrogare Nominatim (`VIA BOTTONERA21` → `VIA BOTTONERA 21`) o ripiegare su
+   una ricerca per nome dell'istituto invece che per indirizzo.
 2. **Arricchire gli indirizzi dai siti scolastici.** Il campo `SITOWEBSCUOLA` è presente su
    tutte le 1165 scuole: una scansione delle pagine "offerta formativa" risolverebbe il
    limite 1, che è il più serio.

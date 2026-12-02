@@ -177,6 +177,10 @@ function renderWelcome(el) {
             <li><span class="num">4</span><span>Ricevi la classifica delle scuole in zona</span></li>
         </ul>
         <button class="btn btn-primary btn-block" onclick="go('location')">Iniziamo \u{27A1}\u{FE0F}</button>
+        <div class="disclaimer" style="margin-top:18px">
+            Nessun dato personale viene raccolto o inviato.<br>
+            <a href="./privacy.html" style="color:#9CA3AF">Informativa sulla privacy</a>
+        </div>
     </div>`;
 }
 
@@ -479,7 +483,8 @@ function renderResults(el) {
             Test indicativo, pensato per farsi un'idea. Dati scuole: Ministero dell'Istruzione
             ${state.meta && state.meta.annoScolastico ? '(' + esc(state.meta.annoScolastico) + ')' : ''}.<br>
             Molte scuole offrono piu indirizzi di quelli elencati: verifica sempre sul sito
-            della scuola e vai agli open day.
+            della scuola e vai agli open day.<br>
+            <a href="./privacy.html" style="color:#9CA3AF">Informativa sulla privacy</a>
         </div>`;
 
     requestAnimationFrame(() => {

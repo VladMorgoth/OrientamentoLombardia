@@ -1,0 +1,18 @@
+{
+  "name": "orientamento-scuole-superiori",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA di orientamento alla scuola superiore in Lombardia",
+  "scripts": {
+    "serve": "node tools/serve.js app 8099",
+    "test": "node tools/test-logic.js app",
+    "build:data": "node tools/build.js data_raw app/data",
+    "build:icons": "node tools/make-icons.js app"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@bubblewrap/cli": "^1.28.1"
+  }
+}

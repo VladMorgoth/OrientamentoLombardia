@@ -1,6 +1,6 @@
 // Shell: cache-first (instant, offline).
 // Dati scuole: stale-while-revalidate, cosi l'elenco si aggiorna da solo quando c'e' rete.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = 'shell-' + VERSION;
 const DATA_CACHE = 'data-' + VERSION;
 
@@ -9,9 +9,16 @@ const SHELL = [
     './index.html',
     './catalogo.js',
     './app.js',
+    './privacy.html',
     './manifest.webmanifest',
     './icon.svg',
-    './icon-maskable.svg'
+    './icon-maskable.svg',
+    './icon-192.png',
+    './icon-512.png',
+    './icon-maskable-192.png',
+    './icon-maskable-512.png',
+    './vendor/jspdf.umd.min.js',
+    './vendor/html2canvas.min.js'
 ];
 
 self.addEventListener('install', e => {
